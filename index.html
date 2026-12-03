@@ -1,0 +1,768 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PriceFinder | Comparateur de prix</title>
+<meta name="description" content="Découvre PriceFinder, le comparateur de prix pour trouver les meilleures offres.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#f5f7fb;
+  --white:#fff;
+  --dark:#172033;
+  --muted:#8791a5;
+  --blue:#4169e1;
+  --light:#edf1ff;
+  --green:#11976b;
+  --border:#e9edf4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--dark)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+  height:75px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 6%;position:sticky;top:0;z-index:20;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--blue)}
+nav{display:flex;gap:28px}
+nav a{text-decoration:none;color:#59657c;font-size:13px;font-weight:600}
+nav a:hover{color:var(--blue)}
+.header-right{display:flex;align-items:center;gap:15px}
+.fav-header{
+  border:1px solid var(--border);background:white;
+  border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700;
+}
+.hero{
+  background:linear-gradient(125deg,#152858,#4169e1);
+  padding:85px 20px 90px;text-align:center;color:white;
+}
+.hero-label{
+  display:inline-block;padding:9px 16px;background:#ffffff20;
+  border:1px solid #ffffff35;border-radius:30px;
+  font-size:11px;margin-bottom:25px;
+}
+.hero h1{font-size:clamp(35px,5vw,58px);letter-spacing:-2.5px;line-height:1.13;font-weight:900}
+.hero h1 span{color:#a9c2ff}
+.hero p{color:#dce5ff;margin:19px 0 28px;font-size:14px;line-height:1.7}
+.search{
+  max-width:680px;margin:auto;display:flex;background:white;padding:7px;
+  border-radius:12px;box-shadow:0 12px 35px #0b1c4b50;
+}
+.search input{flex:1;min-width:0;border:0;outline:0;padding:14px;font-size:14px;color:var(--dark)}
+.search button{border:0;background:var(--blue);color:white;border-radius:8px;padding:0 24px;font-weight:700}
+.search button:hover{background:#3154c5}
+.hero small{display:block;margin-top:17px;color:#dce5ff;font-size:10px}
+.stats{
+  display:flex;justify-content:center;gap:85px;background:white;
+  padding:27px 15px;border-bottom:1px solid var(--border);
+}
+.stat{text-align:center}
+.stat strong{font-size:21px}
+.stat span{display:block;font-size:10px;color:var(--muted);margin-top:5px}
+main{max-width:1300px;margin:auto;padding:50px 25px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+.section-head h2{font-size:23px;letter-spacing:-1px}
+.section-head p{color:var(--muted);font-size:12px;margin-top:7px}
+.categories{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:42px}
+.category{
+  border:1px solid var(--border);background:white;padding:12px 17px;
+  border-radius:9px;font-size:12px;font-weight:650;transition:.2s;
+}
+.category:hover,.category.active{background:var(--blue);color:white;border-color:var(--blue)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px}
+.toolbar span{font-size:12px;color:var(--muted)}
+.toolbar select{background:white;border:1px solid var(--border);border-radius:8px;padding:11px;outline:0;font-size:12px}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:19px}
+.card{
+  background:white;border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;transition:.25s;min-width:0;
+}
+.card:hover{transform:translateY(-5px);box-shadow:0 15px 35px #17203316}
+.photo{
+  height:220px;background:linear-gradient(145deg,#f5f7fb,#e8edf7);
+  position:relative;display:flex;align-items:center;
+  justify-content:center;overflow:hidden;padding:12px;
+}
+.photo img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.card:hover .photo img{transform:scale(1.06)}
+.photo-label{
+  position:absolute;top:12px;left:12px;background:#e4f8ef;color:var(--green);
+  padding:7px 10px;border-radius:6px;font-size:9px;font-weight:800;z-index:2;
+}
+.heart{
+  position:absolute;right:12px;top:12px;background:white;border:0;
+  width:35px;height:35px;border-radius:50%;font-size:19px;color:#8d96a8;z-index:3;
+}
+.heart.active{color:#e44b6c}
+.photo-credit{
+  position:absolute;bottom:7px;right:8px;background:#172033c9;color:white;
+  padding:5px 8px;border-radius:5px;font-size:9px;text-decoration:none;z-index:2;
+}
+.info{padding:16px}
+.product-cat{color:var(--blue);font-size:9px;text-transform:uppercase;font-weight:800;letter-spacing:.7px}
+.info h3{font-size:14px;margin:9px 0;min-height:34px;line-height:1.4}
+.description{font-size:10px;color:var(--muted);min-height:28px;line-height:1.5}
+.price-row{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:17px}
+.price{font-size:21px;font-weight:900}
+.price-label{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+.compare{background:var(--light);color:var(--blue);border:0;padding:11px 12px;border-radius:8px;font-size:10px;font-weight:800}
+.compare:hover{background:var(--blue);color:white}
+.empty{grid-column:1/-1;padding:55px 20px;text-align:center;background:white;border-radius:13px;color:var(--muted);font-size:13px}
+.favorites-section{margin-top:60px}
+footer{background:#172033;color:white;text-align:center;padding:45px 20px}
+footer .logo{font-size:24px}
+footer p{color:#aab4c8;font-size:11px;line-height:1.8;margin-top:13px}
+.modal{
+  position:fixed;inset:0;z-index:50;background:#10182bd9;
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal.open{display:flex}
+.modal-content{width:100%;max-width:560px;max-height:85vh;overflow:auto;background:white;padding:27px;border-radius:17px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:19px}
+.close{border:0;background:#edf0f6;width:34px;height:34px;border-radius:50%}
+.shop{display:flex;justify-content:space-between;align-items:center;padding:17px 0;border-bottom:1px solid var(--border)}
+.shop strong{font-size:14px}
+.shop small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.shop-price{font-weight:900;font-size:17px}
+.shop-price.best{color:var(--green)}
+.warning{background:#fff6e3;color:#85621c;padding:13px;margin-top:20px;border-radius:8px;font-size:10px;line-height:1.7}
+@media(max-width:1050px){.products{grid-template-columns:repeat(3,1fr)}nav{gap:15px}}
+@media(max-width:750px){
+  .products{grid-template-columns:repeat(2,1fr)}
+  nav{display:none}
+  header{padding:0 18px}
+  .stats{gap:30px}
+}
+@media(max-width:480px){
+  .products{grid-template-columns:1fr}
+  .hero{padding:60px 17px}
+  .stats{gap:15px}
+  .stat strong{font-size:16px}
+  main{padding:35px 14px}
+  .section-head h2{font-size:19px}
+  .search button{padding:0 12px;font-size:11px}
+  .photo{height:240px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Price<span>Finder</span>.</div>
+  <nav>
+    <a href="#">Accueil</a>
+    <a href="#categories">Catégories</a>
+    <a href="#catalogue">Produits</a>
+    <a href="#favoris">Favoris</a>
+  </nav>
+  <div class="header-right">
+    <button class="fav-header" onclick="showFavorites()">♡ Favoris</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-label">✦ LE COMPARATEUR INTELLIGENT</div>
+  <h1>Le meilleur prix.<br><span>Au bon endroit.</span></h1>
+  <p>Compare les produits et découvre les meilleures offres.<br>
+  Achète intelligemment, sans perdre de temps.</p>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Rechercher un produit..." autocomplete="off">
+    <button onclick="render()">Rechercher</button>
+  </div>
+  <small>⚠ Prix et boutiques de démonstration, non actualisés.</small>
+</section>
+
+<div class="stats">
+  <div class="stat"><strong>100</strong><span>Produits</span></div>
+  <div class="stat"><strong>10</strong><span>Catégories</span></div>
+  <div class="stat"><strong>3</strong><span>Boutiques simulées</span></div>
+</div>
+
+<main>
+  <section id="categories">
+    <div class="section-head">
+      <div><h2>Explorer les catégories</h2><p>Choisis ton univers.</p></div>
+    </div>
+    <div class="categories" id="categoryList"></div>
+  </section>
+
+  <section id="catalogue">
+    <div class="section-head">
+      <div>
+        <h2 id="catalogueTitle">Tous les produits</h2>
+        <p id="resultCount">Chargement du catalogue...</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <span id="filterText">100 produits</span>
+      <select id="sortSelect">
+        <option value="popular">Plus populaires</option>
+        <option value="asc">Prix croissant</option>
+        <option value="desc">Prix décroissant</option>
+        <option value="name">Nom A-Z</option>
+      </select>
+    </div>
+    <div class="products" id="productGrid"></div>
+  </section>
+
+  <section class="favorites-section" id="favoris">
+    <div class="section-head">
+      <div><h2>♡ Mes favoris</h2><p>Les produits que tu souhaites retrouver.</p></div>
+    </div>
+    <div class="products" id="favoriteGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="logo">Price<span style="color:#9bb5ff">Finder</span>.</div>
+  <p>
+    Le comparateur qui t'aide à acheter intelligemment.<br>
+    © 2026 PriceFinder. Version de démonstration.
+  </p>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2 id="modalTitle">Comparaison</h2>
+      <button class="close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="shopList"></div>
+    <div class="warning">
+      Ces tarifs sont fictifs et servent uniquement à tester
+      le fonctionnement du comparateur. Les boutiques ne sont
+      pas connectées et aucun achat réel n'est possible.
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================
+// 1. BASE DE DONNÉES DES 100 PRODUITS
+// =====================================
+
+const data = [
+["Gaming",[
+["PlayStation 5 Slim",450,"PlayStation 5 console"],
+["Xbox Series X",550,"Xbox Series X console"],
+["Nintendo Switch OLED",320,"Nintendo Switch OLED"],
+["Manette DualSense",75,"PlayStation DualSense controller"],
+["Manette Xbox",60,"Xbox wireless controller"],
+["Clavier mécanique RGB",90,"RGB mechanical gaming keyboard"],
+["Souris Logitech G Pro",110,"Logitech gaming mouse"],
+["Casque HyperX Cloud",85,"HyperX gaming headset"],
+["Volant Logitech G29",250,"Logitech racing wheel"],
+["Chaise gaming",180,"black gaming chair"]
+]],
+["Informatique",[
+["MacBook Air",1100,"Apple MacBook Air laptop"],
+["Lenovo IdeaPad",650,"Lenovo IdeaPad laptop"],
+["ASUS ROG",1500,"ASUS ROG gaming laptop"],
+["PC gamer MSI",1300,"MSI gaming desktop computer"],
+["Écran Samsung 27 pouces",230,"Samsung computer monitor"],
+["Écran gaming OLED",650,"OLED gaming monitor"],
+["Clavier Logitech MX",100,"Logitech MX keyboard"],
+["Souris sans fil",45,"wireless computer mouse"],
+["SSD Samsung",120,"Samsung SSD drive"],
+["Disque dur externe",90,"external hard drive"]
+]],
+["Téléphones",[
+["iPhone 17",950,"Apple iPhone smartphone"],
+["iPhone 16",800,"Apple iPhone 16"],
+["Samsung Galaxy S25",850,"Samsung Galaxy S25"],
+["Samsung Galaxy A56",450,"Samsung Galaxy phone"],
+["Google Pixel 10",850,"Google Pixel smartphone"],
+["Xiaomi Redmi Note",250,"Xiaomi Redmi smartphone"],
+["OnePlus 13",850,"OnePlus smartphone"],
+["iPhone SE",500,"Apple iPhone"],
+["Samsung Galaxy Z Flip",1100,"Samsung Galaxy Z Flip"],
+["Nothing Phone",550,"Nothing Phone smartphone"]
+]],
+["Audio",[
+["AirPods Pro",250,"Apple AirPods Pro"],
+["Sony WH-1000XM5",300,"Sony WH-1000XM5 headphones"],
+["JBL Charge",150,"JBL Charge bluetooth speaker"],
+["JBL Flip",110,"JBL Flip portable speaker"],
+["Bose QuietComfort",280,"Bose QuietComfort headphones"],
+["Marshall Emberton",160,"Marshall Emberton speaker"],
+["Sony WF-1000XM5",220,"Sony wireless earbuds"],
+["Microphone Blue Yeti",130,"Blue Yeti microphone"],
+["Enceinte Sonos",220,"Sonos wireless speaker"],
+["JBL Quantum",100,"JBL gaming headset"]
+]],
+["Maison",[
+["Aspirateur Dyson",450,"Dyson vacuum cleaner"],
+["Robot aspirateur",300,"robot vacuum cleaner"],
+["Machine à café",180,"coffee machine"],
+["Air Fryer Philips",160,"Philips air fryer"],
+["Robot pâtissier",250,"kitchen stand mixer"],
+["Blender Moulinex",80,"kitchen blender"],
+["Purificateur d'air",170,"air purifier"],
+["Fer à repasser",65,"steam iron"],
+["Bouilloire électrique",40,"electric kettle"],
+["Four micro-ondes",120,"microwave oven"]
+]],
+["Sport",[
+["Montre Garmin",300,"Garmin sports watch"],
+["Apple Watch",350,"Apple smartwatch"],
+["Vélo électrique",1200,"electric bicycle"],
+["Trottinette électrique",500,"electric scooter"],
+["Raquette de tennis",130,"tennis racket"],
+["Ballon de football",30,"football soccer ball"],
+["Planche de surf",450,"surfboard"],
+["Planche de windsurf",900,"windsurf board"],
+["Tapis de course",600,"treadmill"],
+["Haltères réglables",100,"adjustable dumbbells"]
+]],
+["Télévisions",[
+["Samsung OLED 55 pouces",1100,"Samsung OLED television"],
+["LG OLED 65 pouces",1500,"LG OLED TV"],
+["Sony Bravia 55 pouces",1000,"Sony Bravia television"],
+["Philips Ambilight",800,"Philips Ambilight TV"],
+["Samsung QLED 50 pouces",650,"Samsung QLED television"],
+["TCL 55 pouces",500,"TCL television"],
+["Hisense 65 pouces",700,"Hisense television"],
+["Projecteur Epson",650,"Epson video projector"],
+["Projecteur portable",250,"portable projector"],
+["LG 43 pouces",400,"LG television"]
+]],
+["Photo et vidéo",[
+["Canon EOS R50",750,"Canon EOS camera"],
+["Sony Alpha A6400",850,"Sony Alpha camera"],
+["Nikon Z50",800,"Nikon mirrorless camera"],
+["GoPro Hero",400,"GoPro action camera"],
+["DJI Osmo Pocket",550,"DJI Osmo Pocket camera"],
+["DJI Mini Drone",450,"DJI Mini drone"],
+["Objectif Sigma 30mm",300,"Sigma camera lens"],
+["Trépied photo",55,"camera tripod"],
+["Micro Rode",150,"Rode microphone"],
+["Ring Light",45,"ring light photography"]
+]],
+["Accessoires",[
+["Chargeur USB-C",25,"USB C phone charger"],
+["Batterie externe",45,"power bank"],
+["Hub USB-C",35,"USB C hub"],
+["Support ordinateur",30,"laptop stand"],
+["Webcam Logitech",90,"Logitech webcam"],
+["Adaptateur Bluetooth",15,"Bluetooth USB adapter"],
+["Sac à dos ordinateur",55,"laptop backpack"],
+["Clé USB 128 Go",20,"USB flash drive"],
+["Carte SD 256 Go",35,"SD memory card"],
+["Tapis de souris XXL",25,"large gaming mousepad"]
+]],
+["Électroménager",[
+["Réfrigérateur Samsung",850,"Samsung refrigerator"],
+["Lave-linge Bosch",650,"Bosch washing machine"],
+["Sèche-linge",550,"clothes dryer"],
+["Lave-vaisselle",600,"dishwasher"],
+["Congélateur",400,"chest freezer"],
+["Réfrigérateur américain",1300,"American fridge freezer"],
+["Cuisinière électrique",500,"electric cooker"],
+["Plaque induction",250,"induction cooktop"],
+["Hotte aspirante",180,"kitchen extractor hood"],
+["Climatiseur mobile",350,"portable air conditioner"]
+]]
+];
+
+let products=[];
+let id=1;
+
+data.forEach(([category,items])=>{
+  items.forEach(([name,price,photo])=>{
+    products.push({
+      id:id,
+      name:name,
+      price:price,
+      category:category,
+      photo:photo,
+      image:"",
+      imageSource:"",
+      popularity:101-id,
+      shops:[
+        {name:"Amazon",price:price},
+        {name:"Fnac",price:Math.round(price*1.06*100)/100},
+        {name:"Cdiscount",price:Math.round(price*1.03*100)/100}
+      ]
+    });
+    id++;
+  });
+});
+
+// =====================================
+// 2. VARIABLES
+// =====================================
+
+let selectedCategory="Tous";
+
+let favorites=[];
+try{
+  favorites=JSON.parse(localStorage.getItem("pf_favorites") || "[]");
+  if(!Array.isArray(favorites)) favorites=[];
+}catch(error){
+  favorites=[];
+}
+
+const grid=document.getElementById("productGrid");
+const favoriteGrid=document.getElementById("favoriteGrid");
+const searchInput=document.getElementById("searchInput");
+
+const fallbackImage="https://placehold.co/600x400/e9edfa/4169e1?text=Photo+indisponible";
+
+// =====================================
+// 3. PHOTOS PUBLICITAIRES
+// =====================================
+
+// Photos d'illustration professionnelles.
+// Elles ne sont pas nécessairement les références exactes des produits.
+
+const professionalPhotos={
+  "Gaming":[
+    "photo-1593305841991-05c297ba4575",
+    "photo-1606144042614-b2417e99c4e3"
+  ],
+  "Informatique":[
+    "photo-1496181133206-80ce9b88a853",
+    "photo-1517336714731-489689fd1ca8"
+  ],
+  "Téléphones":[
+    "photo-1511707171634-5f897ff02aa9",
+    "photo-1598327105666-5b89351aff97"
+  ],
+  "Audio":[
+    "photo-1505740420928-5e560c06d30e",
+    "photo-1608043152269-423dbba4e7e1"
+  ],
+  "Maison":[
+    "photo-1556911220-e15b29be8c8f",
+    "photo-1556912172-45b7abe8b7e1"
+  ],
+  "Sport":[
+    "photo-1530549387789-4c1017266635",
+    "photo-1517649763962-0c623066013b"
+  ],
+  "Télévisions":[
+    "photo-1593359677879-a4bb92f829d1",
+    "photo-1574717024653-61fd2cf4d44d"
+  ],
+  "Photo et vidéo":[
+    "photo-1516035069371-29a1b244cc32",
+    "photo-1502920917128-1c1a8f4b3b0f"
+  ],
+  "Accessoires":[
+    "photo-1523275335684-37898b6baf30",
+    "photo-1526170375885-4d8ecf77b99f"
+  ],
+  "Électroménager":[
+    "photo-1584568694244-14fbdf83bd30",
+    "photo-1586201375761-83865001e31c"
+  ]
+};
+
+function loadProductImages(){
+  products.forEach(product=>{
+    const photos=professionalPhotos[product.category];
+    if(!photos) return;
+
+    const photoIndex=product.id%photos.length;
+    product.image=
+      "https://images.unsplash.com/"+photos[photoIndex]+
+      "?auto=format&fit=crop&w=900&q=85";
+
+    product.imageSource="https://unsplash.com/";
+  });
+
+  // Actualise les cartes déjà présentes.
+  render();
+}
+
+// =====================================
+// 4. OUTILS
+// =====================================
+
+function money(value){
+  return value.toLocaleString("fr-FR",{
+    style:"currency",
+    currency:"EUR"
+  });
+}
+
+function bestPrice(product){
+  return Math.min(...product.shops.map(s=>s.price));
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+// =====================================
+// 5. CATÉGORIES
+// =====================================
+
+function createCategories(){
+  const container=document.getElementById("categoryList");
+
+  const icons={
+    "Gaming":"🎮",
+    "Informatique":"💻",
+    "Téléphones":"📱",
+    "Audio":"🎧",
+    "Maison":"🏠",
+    "Sport":"⚽",
+    "Télévisions":"📺",
+    "Photo et vidéo":"📷",
+    "Accessoires":"🔌",
+    "Électroménager":"🧺"
+  };
+
+  const categories=["Tous",...data.map(item=>item[0])];
+
+  container.innerHTML=categories.map(category=>`
+    <button class="category ${category==="Tous"?"active":""}"
+      data-category="${escapeHTML(category)}">
+      ${category==="Tous"?"🌐":icons[category]} ${escapeHTML(category)}
+    </button>
+  `).join("");
+
+  container.querySelectorAll("button").forEach(button=>{
+    button.addEventListener("click",()=>{
+      selectedCategory=button.dataset.category;
+
+      container.querySelectorAll("button").forEach(b=>{
+        b.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      document.getElementById("catalogueTitle").textContent=
+        selectedCategory==="Tous"?"Tous les produits":selectedCategory;
+
+      render();
+    });
+  });
+}
+
+// =====================================
+// 6. CARTES PRODUITS
+// =====================================
+
+function productCard(product){
+  const isFavorite=favorites.includes(product.id);
+  const image=product.image || fallbackImage;
+
+  return `
+    <article class="card">
+      <div class="photo">
+        <div class="photo-label">MEILLEUR PRIX</div>
+
+        <button class="heart ${isFavorite?"active":""}"
+          onclick="toggleFavorite(${product.id})"
+          aria-label="Ajouter aux favoris">
+          ${isFavorite?"♥":"♡"}
+        </button>
+
+        <img
+          data-product-id="${product.id}"
+          src="${image}"
+          alt="${escapeHTML(product.name)}"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='${fallbackImage}'">
+
+        <a class="photo-credit"
+          href="https://unsplash.com/"
+          target="_blank"
+          rel="noopener noreferrer">
+          Photo illustrative
+        </a>
+      </div>
+
+      <div class="info">
+        <div class="product-cat">${escapeHTML(product.category)}</div>
+        <h3>${escapeHTML(product.name)}</h3>
+        <p class="description">Compare les offres de ce produit.</p>
+
+        <div class="price-row">
+          <div>
+            <div class="price">${money(bestPrice(product))}</div>
+            <span class="price-label">Prix de démonstration</span>
+          </div>
+
+          <button class="compare" onclick="openProduct(${product.id})">
+            Comparer →
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+// =====================================
+// 7. AFFICHAGE DES PRODUITS
+// =====================================
+
+function render(){
+  const search=searchInput.value.toLowerCase().trim();
+  const sort=document.getElementById("sortSelect").value;
+
+  let filtered=products.filter(product=>{
+    const matchesSearch=
+      product.name.toLowerCase().includes(search) ||
+      product.category.toLowerCase().includes(search);
+
+    const matchesCategory=
+      selectedCategory==="Tous" ||
+      product.category===selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  if(sort==="asc"){
+    filtered.sort((a,b)=>bestPrice(a)-bestPrice(b));
+  }
+
+  if(sort==="desc"){
+    filtered.sort((a,b)=>bestPrice(b)-bestPrice(a));
+  }
+
+  if(sort==="name"){
+    filtered.sort((a,b)=>a.name.localeCompare(b.name));
+  }
+
+  if(sort==="popular"){
+    filtered.sort((a,b)=>b.popularity-a.popularity);
+  }
+
+  document.getElementById("resultCount").textContent=
+    filtered.length+" produit(s) trouvé(s)";
+
+  document.getElementById("filterText").textContent=
+    selectedCategory==="Tous"?"Catalogue complet":selectedCategory;
+
+  if(filtered.length===0){
+    grid.innerHTML=`
+      <div class="empty">
+        <h3>Aucun produit trouvé</h3>
+        <p style="margin-top:9px">Essaie un autre nom ou une autre catégorie.</p>
+      </div>`;
+  }else{
+    grid.innerHTML=filtered.map(productCard).join("");
+  }
+
+  renderFavorites();
+}
+
+// =====================================
+// 8. FAVORIS
+// =====================================
+
+function toggleFavorite(productId){
+  if(favorites.includes(productId)){
+    favorites=favorites.filter(id=>id!==productId);
+  }else{
+    favorites.push(productId);
+  }
+
+  localStorage.setItem("pf_favorites",JSON.stringify(favorites));
+  render();
+}
+
+function renderFavorites(){
+  const list=products.filter(p=>favorites.includes(p.id));
+
+  if(list.length===0){
+    favoriteGrid.innerHTML=`
+      <div class="empty">
+        <h3>Aucun favori pour le moment</h3>
+        <p style="margin-top:8px">Clique sur ♡ pour ajouter un produit.</p>
+      </div>`;
+    return;
+  }
+
+  favoriteGrid.innerHTML=list.map(productCard).join("");
+}
+
+function showFavorites(){
+  document.getElementById("favoris").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+// =====================================
+// 9. COMPARATEUR
+// =====================================
+
+function openProduct(productId){
+  const product=products.find(p=>p.id===productId);
+  if(!product)return;
+
+  document.getElementById("modalTitle").textContent=product.name;
+
+  const shops=[...product.shops].sort((a,b)=>a.price-b.price);
+
+  document.getElementById("shopList").innerHTML=
+    shops.map((shop,index)=>`
+      <div class="shop">
+        <div>
+          <strong>${escapeHTML(shop.name)}</strong>
+          <small>${index===0?"Meilleur tarif simulé":"Offre simulée"}</small>
+        </div>
+        <div class="shop-price ${index===0?"best":""}">
+          ${money(shop.price)}
+        </div>
+      </div>
+    `).join("");
+
+  document.getElementById("modal").classList.add("open");
+}
+
+function closeModal(){
+  document.getElementById("modal").classList.remove("open");
+}
+
+document.getElementById("modal").addEventListener("click",event=>{
+  if(event.target.id==="modal")closeModal();
+});
+
+// =====================================
+// 10. RECHERCHE ET TRI
+// =====================================
+
+searchInput.addEventListener("input",render);
+
+document.getElementById("sortSelect")
+  .addEventListener("change",render);
+
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")closeModal();
+});
+
+// =====================================
+// 11. DÉMARRAGE DU SITE
+// =====================================
+
+createCategories();
+render();
+loadProductImages();
+
+console.log("PriceFinder est prêt !");
+console.log("Nombre de produits :",products.length);
+
+</script>
+</body>
+</html>
